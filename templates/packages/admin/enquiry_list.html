@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+{% load package_extras %}
+<style>
+  .enq-table-wrap{ max-width: var(--container); margin: 0 auto; padding: 0 1.5rem 3rem; }
+  .enq-filters{ display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1.8rem; }
+  .enq-filters a{
+    font-family: var(--font-body); font-size:0.85rem; font-weight:600;
+    color: var(--navy); background:white; border:1.5px solid var(--line);
+    padding:0.5rem 1.1rem; border-radius:999px; transition:all 0.2s ease;
+  }
+  .enq-filters a:hover{ border-color: var(--sky); }
+  .enq-filters a.active{ background: var(--navy); border-color: var(--navy); color:white; }
+
+  .enq-card-list{ display:flex; flex-direction:column; gap:0.9rem; }
+  .enq-card{
+    background:white; border-radius:14px; padding:1.2rem 1.4rem;
+    box-shadow:0 4px 16px rgba(15,42,82,0.07);
+    display:grid; grid-template-columns: 1.3fr 1fr 1fr 1fr auto; gap:1rem; align-items:center;
+  }
+  .enq-name{ font-weight:700; color:var(--navy); font-size:0.98rem; }
+  .enq-sub{ font-size:0.78rem; color:var(--navy); opacity:0.65; margin-top:0.15rem; }
+  .enq-label{ font-size:0.72rem; font-weight:600; color:var(--navy); opacity:0.55; text-transform:uppercase; letter-spacing:0.03em; }
+  .enq-value{ font-size:0.9rem; color:var(--navy); margin-top:0.15rem; }
+  .enq-price{ font-family: var(--font-body); font-weight: 800; letter-spacing: -0.01em; color: var(--coral-deep); font-size: 1.05rem; }
+  .enq-price-sub{ font-size:0.76rem; color:var(--navy); opacity:0.6; }
+
+  .status-badge{
+    display:inline-block; font-size:0.78rem; font-weight:700; padding:0.3rem 0.8rem; border-radius:999px;
+  }
+  .status-pending{ background:#fff4e0; color:#b3760a; }
+  .status-contacted{ background:#e6f0ff; color:#1d5fd6; }
+  .status-confirmed{ background:#e5f8ec; color:#1e8e4a; }
+  .status-cancelled{ background:#fdeaea; color:#c0392b; }
+
+  .enq-actions{ display:flex; flex-direction:column; gap:0.4rem; align-items:flex-end; }
+  .enq-actions a{
+    font-size:0.76rem; font-weight:600; padding:0.35rem 0.75rem; border-radius:8px;
+    text-align:center; white-space:nowrap; transition:opacity 0.15s ease;
+  }
+  .enq-actions a:hover{ opacity:0.85; }
+  .act-contacted{ background:#e6f0ff; color:#1d5fd6; }
+  .act-confirm{ background:#1e8e4a; color:white; }
+  .act-cancel{ background:#c0392b; color:white; }
+  .enq-view-link{ font-size:0.76rem; color:var(--sky); font-weight:600; margin-top:0.2rem; }
+
+  @media (max-width: 900px){
+    .enq-card{ grid-template-columns: 1fr; }
+    .enq-actions{ align-items:flex-start; flex-direction:row; flex-wrap:wrap; }
+  }
+</style>
+
+<div class="container" style="padding-top:2rem;">
+  <h1>Enquiries</h1>
+</div>
+
+<div class="enq-table-wrap">
+  <div class="enq-filters">
+    <a href="{% url 'manage_enquiry_list' %}" class="{% if not status_filter %}active{% endif %}">All</a>
+    {% for value, label in status_choices %}
+      <a href="?status={{ value }}" class="{% if status_filter == value %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="enq-card-list">
+    {% for e in enquiries %}
+    <div class="enq-card">
+      <div>
+        <div class="enq-name">{{ e.full_name }}</div>
+        <div class="enq-sub">{{ e.package.title }} · {{ e.phone }}</div>
+        <div class="enq-sub">{{ e.created_at|date:"d M, H:i" }}</div>
+      </div>
+
+      <div>
+        <div class="enq-label">Travel Date</div>
+        <div class="enq-value">{{ e.travel_date|date:"d M Y" }}</div>
+      </div>
+
+      <div>
+        <div class="enq-label">Travellers &amp; Tier</div>
+        <div class="enq-value">
+          {{ e.group_size|default:"—" }} ({{ e.occupancy_type|default:"—"|title }})
+          {% if e.travel_mode %}
+            · {% if e.travel_mode == 'train' %}Budget{% elif e.travel_mode == 'combo' %}Standard{% else %}Premium{% endif %}
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        <div class="enq-label">Total Price</div>
+        {% if e.total_price %}
+          <div class="enq-price">₹{{ e.total_price|inr }}</div>
+          <div class="enq-price-sub">₹{{ e.price_per_person|inr }} / person</div>
+        {% else %}
+          <div class="enq-value">—</div>
+        {% endif %}
+        <div style="margin-top:0.4rem;">
+          <span class="status-badge status-{{ e.status }}">{{ e.get_status_display }}</span>
+        </div>
+      </div>
+
+      <div class="enq-actions">
+        <a href="{% url 'manage_enquiry_quick_status' e.id 'contacted' %}" class="act-contacted">Contacted</a>
+        <a href="{% url 'manage_enquiry_quick_status' e.id 'confirmed' %}" class="act-confirm">Confirm</a>
+        <a href="{% url 'manage_enquiry_quick_status' e.id 'cancelled' %}" class="act-cancel">Cancel</a>
+        <a href="{% url 'manage_enquiry_detail' e.id %}" class="enq-view-link">View details →</a>
+      </div>
+    </div>
+    {% empty %}
+    <p>No enquiries yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

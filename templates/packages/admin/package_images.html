@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="max-width:700px; padding-top:2rem;">
+  <h1>Gallery — {{ package.title }}</h1>
+
+  <form method="post" enctype="multipart/form-data" id="gallery-form">
+    {% csrf_token %}
+    <label for="id_images">Upload images (select multiple)</label>
+    <input type="file" id="id_images" name="images" multiple accept="image/*">
+    <div id="preview-list" style="display:flex; flex-wrap:wrap; gap:0.6rem; margin:1rem 0;"></div>
+    <button type="submit">Upload Selected</button>
+  </form>
+
+  <h2 style="margin-top:2rem;">Existing images</h2>
+  <div class="package-grid">
+    {% for img in package.gallery.all %}
+    <div class="package-card" style="padding:0.5rem;">
+      <img src="{{ img.image.url }}" alt="{{ img.caption }}">
+      <form method="post" action="{% url 'manage_image_delete' img.id %}" style="margin-top:0.5rem;">
+        {% csrf_token %}
+        <button type="submit" style="background:var(--rust); color:var(--paper-white); width:100%;">Remove</button>
+      </form>
+    </div>
+    {% empty %}
+    <p>No gallery images yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+const input = document.getElementById('id_images');
+const previewList = document.getElementById('preview-list');
+input.addEventListener('change', () => {
+  previewList.innerHTML = '';
+  Array.from(input.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.style.width = '90px';
+      img.style.height = '90px';
+      img.style.objectFit = 'cover';
+      img.style.borderRadius = '4px';
+      previewList.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+});
+</script>
+{% endblock %}

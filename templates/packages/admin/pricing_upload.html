@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load package_extras %}
+{% block content %}
+<style>
+  .pricing-wrap{ max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+  .pricing-intro{ color: var(--navy); opacity: 0.75; margin-bottom: 1.5rem; }
+
+  .upload-card{
+    background:white; border-radius:16px; padding:1.6rem 1.8rem;
+    box-shadow:0 4px 18px rgba(15,42,82,0.08);
+    display:flex; gap:1.2rem; align-items:center; flex-wrap:wrap;
+    margin-bottom: 2rem;
+  }
+  .upload-card input[type="file"]{ display:none; }
+
+  .file-picker{
+    display:flex; align-items:center; gap:0.9rem;
+    border: 2px dashed var(--line);
+    border-radius: 12px;
+    padding: 0.8rem 1.3rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+    flex: 1;
+    min-width: 240px;
+  }
+  .file-picker:hover{ border-color: var(--sky); background: #f6faff; }
+  .file-picker .fp-icon{
+    width: 38px; height: 38px;
+    background: #eaf1fc;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .file-picker .fp-text{ display:flex; flex-direction:column; }
+  .file-picker .fp-label{
+    font-family: var(--font-body); font-size:0.88rem; font-weight:700; color: var(--navy);
+  }
+  .file-picker .fp-filename{
+    font-family: var(--font-body); font-size:0.78rem; color: var(--navy); opacity:0.6;
+    margin-top: 0.1rem;
+  }
+  .file-picker.has-file{ border-color: #34c46f; background: #f3fbf6; }
+  .file-picker.has-file .fp-icon{ background: #e5f8ec; }
+
+  .result-banner{
+    background:#e5f8ec; color:#1e8e4a; border-radius:10px;
+    padding:0.8rem 1.1rem; margin-bottom:1.5rem; font-size:0.9rem; font-weight:600;
+  }
+
+  .tier-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem;
+  }
+
+  .tier-card{
+    background:white; border-radius:16px; overflow:hidden;
+    box-shadow:0 4px 18px rgba(15,42,82,0.08);
+  }
+  .tier-head{
+    padding:1.1rem 1.4rem;
+    color:white;
+    display:flex; align-items:center; gap:0.7rem;
+  }
+  .tier-head .tier-icon{ font-size:1.3rem; }
+  .tier-head h3{ color:white; margin:0; font-size:1.1rem; }
+  .tier-head .tier-sub{ font-size:0.76rem; opacity:0.85; margin-top:0.1rem; }
+
+  .tier-budget .tier-head{ background: linear-gradient(135deg, #1e8e4a 0%, #34c46f 100%); }
+  .tier-standard .tier-head{ background: linear-gradient(135deg, var(--navy) 0%, var(--sky) 100%); }
+  .tier-premium .tier-head{ background: linear-gradient(135deg, var(--coral-deep) 0%, var(--coral) 100%); }
+
+  .tier-table{ width:100%; border-collapse:collapse; }
+  .tier-table thead th{
+    text-align:left; font-size:0.72rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.04em; color:var(--navy); opacity:0.55;
+    padding:0.7rem 1.4rem; border-bottom:2px solid var(--line);
+  }
+  .tier-table tbody td{
+    padding:0.6rem 1.4rem; font-size:0.9rem; color:var(--navy);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .tier-table tbody tr:last-child td{ border-bottom:none; }
+  .tier-table tbody tr:nth-child(even){ background: var(--paper); }
+  .tier-table tbody tr:hover{ background:#eaf1fc; }
+
+  .tier-price{
+    font-family: var(--font-body); font-weight:800; letter-spacing:-0.01em;
+    color: var(--coral-deep);
+  }
+  .tier-empty{ padding:1.4rem; font-size:0.88rem; color:var(--navy); opacity:0.6; }
+</style>
+
+<div class="container" style="padding-top:2rem;">
+  <h1>Pricing — {{ package.title }}</h1>
+  <p class="pricing-intro">Upload the costing matrix Excel (sheets: Full Train, Full Bus, Combo). The "PRICE TO BE QUOTED" row for 1–10 pax will be imported.</p>
+</div>
+
+<div class="pricing-wrap">
+  {% if result %}
+    <div class="result-banner">{{ result }}</div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="upload-card">
+    {% csrf_token %}
+    <label class="file-picker" id="file-picker-label" for="{{ form.excel_file.id_for_label }}">
+      <span class="fp-icon" id="fp-icon">📊</span>
+      <span class="fp-text">
+        <span class="fp-label" id="fp-label">Choose costing matrix Excel</span>
+        <span class="fp-filename" id="fp-filename">No file selected · .xlsx</span>
+      </span>
+    </label>
+    {{ form.excel_file }}
+    <button type="submit">Upload &amp; Import</button>
+  </form>
+
+  <div class="tier-grid">
+
+    <div class="tier-card tier-budget">
+      <div class="tier-head">
+        <span class="tier-icon">🎒</span>
+        <div>
+          <h3>Budget</h3>
+          <div class="tier-sub">Full Train</div>
+        </div>
+      </div>
+      <table class="tier-table">
+        <thead><tr><th>Pax</th><th>Price / Person</th></tr></thead>
+        <tbody>
+          {% for row in train_rows %}
+          <tr><td>{{ row.pax_count }}</td><td class="tier-price">₹{{ row.price_per_person|inr }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" class="tier-empty">Not uploaded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tier-card tier-standard">
+      <div class="tier-head">
+        <span class="tier-icon">🏨</span>
+        <div>
+          <h3>Standard</h3>
+          <div class="tier-sub">Combo (Bus + Train)</div>
+        </div>
+      </div>
+      <table class="tier-table">
+        <thead><tr><th>Pax</th><th>Price / Person</th></tr></thead>
+        <tbody>
+          {% for row in combo_rows %}
+          <tr><td>{{ row.pax_count }}</td><td class="tier-price">₹{{ row.price_per_person|inr }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" class="tier-empty">Not uploaded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tier-card tier-premium">
+      <div class="tier-head">
+        <span class="tier-icon">✨</span>
+        <div>
+          <h3>Premium</h3>
+          <div class="tier-sub">Full Bus</div>
+        </div>
+      </div>
+      <table class="tier-table">
+        <thead><tr><th>Pax</th><th>Price / Person</th></tr></thead>
+        <tbody>
+          {% for row in bus_rows %}
+          <tr><td>{{ row.pax_count }}</td><td class="tier-price">₹{{ row.price_per_person|inr }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" class="tier-empty">Not uploaded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const fileInput = document.getElementById('{{ form.excel_file.id_for_label }}');
+  const pickerLabel = document.getElementById('file-picker-label');
+  const fpLabel = document.getElementById('fp-label');
+  const fpFilename = document.getElementById('fp-filename');
+  const fpIcon = document.getElementById('fp-icon');
+
+  if (fileInput) {
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) {
+        pickerLabel.classList.add('has-file');
+        fpIcon.textContent = '✅';
+        fpLabel.textContent = 'File ready to upload';
+        fpFilename.textContent = fileInput.files[0].name;
+      } else {
+        pickerLabel.classList.remove('has-file');
+        fpIcon.textContent = '📊';
+        fpLabel.textContent = 'Choose costing matrix Excel';
+        fpFilename.textContent = 'No file selected · .xlsx';
+      }
+    });
+  }
+</script>
+{% endblock %}

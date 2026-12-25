@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load package_extras %}
+{% block title %}{{ package.title }} | {{ package.duration_nights }}N/{{ package.duration_days }}D{% endblock %}
+{% block meta_desc %}{{ package.title }} - {{ package.duration_nights }} nights {{ package.duration_days }} days. View itinerary, pricing and inclusions.{% endblock %}
+{% block content %}
+{% load package_extras %}
+<style>
+  /* ---- Slider: framed, no harsh cropping ---- */
+  .pkg-slider{ position: relative; max-width: var(--container); margin: 0 auto; padding: 0 1.5rem; }
+  .pkg-slider-frame{ background: white; padding: 10px; border-radius: 20px; box-shadow: 0 14px 34px rgba(15,42,82,0.14); }
+  .pkg-slider-track-wrap{ position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; }
+  .pkg-slider-track{ display: flex; height: 100%; transition: transform 0.35s ease; touch-action: pan-y; }
+  .pkg-slide{ position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; background-size: cover; background-position: center; }
+  .pkg-slide::before{ content: ""; position: absolute; inset: 0; background: inherit; filter: blur(22px) brightness(0.75); transform: scale(1.15); }
+  .pkg-slide img{ position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
+  .pkg-slider-arrow{ position: absolute; top: 50%; transform: translateY(-50%); background: rgba(15,42,82,0.55); color: white; border: none; width: 42px; height: 42px; border-radius: 50%; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; transition: background 0.2s ease; }
+  .pkg-slider-arrow:hover{ background: rgba(15,42,82,0.85); }
+  .pkg-slider-arrow.prev{ left: 14px; }
+  .pkg-slider-arrow.next{ right: 14px; }
+  .pkg-slider-dots{ display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.9rem; }
+  .pkg-slider-dots button{ width: 8px; height: 8px; border-radius: 50%; border: none; background: var(--line); cursor: pointer; padding: 0; transition: background 0.2s ease, transform 0.2s ease; }
+  .pkg-slider-dots button.active{ background: var(--coral); transform: scale(1.3); }
+  .pkg-slider-count{ position: absolute; bottom: 14px; right: 14px; background: rgba(15,42,82,0.65); color: white; font-size: 0.78rem; padding: 0.25rem 0.7rem; border-radius: 999px; z-index: 2; }
+
+  /* ---- Info stat bar ---- */
+  .pkg-stats{ max-width: var(--container); margin: 1.8rem auto 0; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+  .pkg-stat-card{ background: white; border-radius: 14px; padding: 1.1rem 1.3rem; box-shadow: 0 4px 16px rgba(15,42,82,0.07); display: flex; align-items: center; gap: 0.9rem; }
+  .pkg-stat-icon{ width: 40px; height: 40px; background: #eaf1fc; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .pkg-stat-card .lbl{ font-size: 0.75rem; color: var(--navy); opacity: 0.65; font-weight: 600; }
+  .pkg-stat-card .val{ font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--navy); }
+
+  /* ---- Content section cards ---- */
+  .pkg-section{ max-width: var(--container); margin: 2.2rem auto 0; padding: 0 1.5rem; }
+  .pkg-section-card{ background: white; border-radius: 16px; padding: 1.8rem 2rem; box-shadow: 0 4px 18px rgba(15,42,82,0.07); }
+  .pkg-section-head{ display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1rem; }
+  .pkg-section-head .icon{ width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
+  .pkg-section-head h2{ margin: 0; font-size: 1.3rem; }
+  .icon-itinerary{ background: #eaf1fc; }
+  .icon-inclusions{ background: #eafbf0; }
+  .icon-exclusions{ background: #fdf0ea; }
+
+  /* ---- Bullet list + day headings (from bulletize filter) ---- */
+  .pkg-day-heading{
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--sky);
+    margin: 1.3rem 0 0.6rem;
+  }
+  .pkg-day-heading:first-child{ margin-top: 0; }
+  .pkg-bullet-list{
+    list-style: none;
+    margin: 0 0 0.4rem;
+    padding: 0;
+  }
+  .pkg-bullet-list li{
+    position: relative;
+    padding: 0.35rem 0 0.35rem 1.6rem;
+    color: var(--navy);
+    opacity: 0.88;
+    line-height: 1.5;
+  }
+  .pkg-bullet-list li::before{
+    content: "";
+    position: absolute;
+    left: 0.2rem;
+    top: 0.85rem;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--coral);
+  }
+  .icon-inclusions ~ .pkg-bullet-list li::before,
+  .pkg-section-card:has(.icon-inclusions) .pkg-bullet-list li::before{ background: #34a853; }
+  .pkg-section-card:has(.icon-exclusions) .pkg-bullet-list li::before{ background: var(--coral-deep); }
+
+  .pkg-inline-cta{ display: flex; gap: 1rem; flex-wrap: wrap; max-width: var(--container); margin: 2.2rem auto 3rem; padding: 0 1.5rem; }
+</style>
+
+<div class="breadcrumb">
+  <a href="/">Home</a> &raquo; <a href="{% url 'domestic_tours' %}">Domestic Tours</a> &raquo; {{ package.title }}
+</div>
+
+<h1>{{ package.title }}</h1>
+
+<div class="pkg-slider">
+  <div class="pkg-slider-frame">
+    <div class="pkg-slider-track-wrap" id="pkg-slider-wrap">
+      <div class="pkg-slider-track" id="pkg-slider-track">
+        <div class="pkg-slide" style="background-image:url('{{ package.display_image }}');">
+          <img src="{{ package.display_image }}" alt="{{ package.alt_text }}">
+        </div>
+        {% for img in package.gallery.all %}
+        <div class="pkg-slide" style="background-image:url('{{ img.image.url }}');">
+          <img src="{{ img.image.url }}" alt="{{ img.caption|default:package.title }}">
+        </div>
+        {% endfor %}
+      </div>
+      <div class="pkg-slider-count" id="pkg-slider-count"></div>
+      {% if package.gallery.all|length > 0 %}
+      <button type="button" class="pkg-slider-arrow prev" id="pkg-slider-prev">&#8249;</button>
+      <button type="button" class="pkg-slider-arrow next" id="pkg-slider-next">&#8250;</button>
+      {% endif %}
+    </div>
+  </div>
+  {% if package.gallery.all|length > 0 %}
+  <div class="pkg-slider-dots" id="pkg-slider-dots"></div>
+  {% endif %}
+</div>
+
+<div class="pkg-stats">
+  <div class="pkg-stat-card">
+    <div class="pkg-stat-icon">🗓</div>
+    <div>
+      <div class="lbl">Duration</div>
+      <div class="val">{{ package.duration_nights }}N / {{ package.duration_days }}D</div>
+    </div>
+  </div>
+  <div class="pkg-stat-card">
+    <div class="pkg-stat-icon">💰</div>
+    <div>
+      <div class="lbl">Starting Price</div>
+      <div class="val">{% if package.starting_price %}₹{{ package.starting_price|inr }}{% else %}On request{% endif %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="pkg-section">
+  <div class="pkg-section-card">
+    <div class="pkg-section-head">
+      <div class="icon icon-itinerary">🧭</div>
+      <h2>Itinerary</h2>
+    </div>
+    {{ package.itinerary|bulletize }}
+  </div>
+</div>
+
+<div class="pkg-section">
+  <div class="pkg-section-card">
+    <div class="pkg-section-head">
+      <div class="icon icon-inclusions">✅</div>
+      <h2>Inclusions</h2>
+    </div>
+    {{ package.inclusions|bulletize }}
+  </div>
+</div>
+
+<div class="pkg-section">
+  <div class="pkg-section-card">
+    <div class="pkg-section-head">
+      <div class="icon icon-exclusions">🚫</div>
+      <h2>Exclusions</h2>
+    </div>
+    {{ package.exclusions|bulletize }}
+  </div>
+</div>
+
+<div class="pkg-section">
+  <div class="pkg-section-head" style="margin-bottom:1rem;">
+    <h2 style="margin:0;">Frequently Asked Questions</h2>
+  </div>
+  <div class="faq-list" style="max-width:100%; margin:0; padding:0;">
+    {% for faq in package.faqs.all %}
+    <div class="faq-item">
+      <p class="faq-q">{{ faq.question }}</p>
+      <p class="faq-a">{{ faq.answer }}</p>
+    </div>
+    {% empty %}
+    <p>No FAQs added yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="pkg-inline-cta">
+  <a href="{% url 'package_configure' package.slug %}" class="cta">Enquire Now</a>
+  <a href="https://wa.me/91XXXXXXXXXX?text=Hi%2C%20I%20am%20interested%20in%20Package%3A%20{{ package.title|urlencode }}" class="cta" style="background:#25D366;">WhatsApp</a>
+  <a href="tel:+91XXXXXXXXXX" class="cta" style="background:var(--navy);">Call Now</a>
+</div>
+
+<script>
+  (function(){
+    const track = document.getElementById('pkg-slider-track');
+    const wrap = document.getElementById('pkg-slider-wrap');
+    const countEl = document.getElementById('pkg-slider-count');
+    const dotsWrap = document.getElementById('pkg-slider-dots');
+    const prevBtn = document.getElementById('pkg-slider-prev');
+    const nextBtn = document.getElementById('pkg-slider-next');
+    const slides = track.querySelectorAll('.pkg-slide');
+    const total = slides.length;
+    let current = 0;
+
+    countEl.textContent = `1 / ${total}`;
+
+    if (dotsWrap) {
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement('button');
+        if (i === 0) dot.classList.add('active');
+        dot.addEventListener('click', () => goTo(i));
+        dotsWrap.appendChild(dot);
+      }
+    }
+
+    function goTo(index){
+      current = (index + total) % total;
+      track.style.transform = `translateX(-${current * 100}%)`;
+      countEl.textContent = `${current + 1} / ${total}`;
+      if (dotsWrap) {
+        dotsWrap.querySelectorAll('button').forEach((d, i) => d.classList.toggle('active', i === current));
+      }
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1));
+
+    let touchStartX = 0;
+    let touchEndX = 0;
+    wrap.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    wrap.addEventListener('touchend', e => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 40) {
+        if (diff > 0) goTo(current + 1);
+        else goTo(current - 1);
+      }
+    }, { passive: true });
+  })();
+</script>
+{% endblock %}

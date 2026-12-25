@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+{% load package_extras %}
+<div class="container" style="padding-top:2rem;">
+  <h1>Manage Packages</h1>
+  <a href="{% url 'manage_package_add' %}" class="cta">+ Add New Package</a>
+  <table style="width:100%; margin-top:2rem; border-collapse:collapse;">
+    <thead>
+      <tr style="text-align:left; border-bottom:2px solid var(--line);">
+        <th style="padding:0.6rem;">Title</th>
+        <th style="padding:0.6rem;">Starting Price</th>
+        <th style="padding:0.6rem;">Duration</th>
+        <th style="padding:0.6rem;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for package in packages %}
+      <tr style="border-bottom:1px dashed var(--line);">
+        <td style="padding:0.6rem;">{{ package.title }}</td>
+        <td style="padding:0.6rem;">
+          {% if package.starting_price %}₹{{ package.starting_price|inr }}{% else %}
+            <span style="color:var(--coral-deep);">No pricing yet</span>
+          {% endif %}
+        </td>
+        <td style="padding:0.6rem;">{{ package.duration_nights }}N/{{ package.duration_days }}D</td>
+        <td style="padding:0.6rem;">
+          <a href="{% url 'manage_package_edit' package.slug %}">Edit</a> |
+          <a href="{% url 'manage_pricing_upload' package.slug %}">Pricing</a> |
+          <a href="{% url 'manage_package_images' package.slug %}">Images</a> |
+          <a href="{% url 'manage_package_faqs' package.slug %}">FAQs</a> |
+          <a href="{% url 'manage_package_images' package.slug %}">Images</a> |
+          <a href="{% url 'manage_package_delete' package.slug %}" style="color:var(--coral-deep);">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="padding:0.6rem;">No packages yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "auth_base.html" %}
+{% block content %}
+<h1>Enter OTP</h1>
+<div class="auth-card">
+  <span class="eyebrow">Boarding confirmation</span>
+  <form method="post">
+    {% csrf_token %}
+    <p>We've emailed a 6-digit code to your registered email.</p>
+    <label for="id_otp">One-time code</label>
+    <input type="text" id="id_otp" name="otp" maxlength="6" placeholder="••••••" style="letter-spacing:0.4em; font-family: var(--font-mono); text-align:center;">
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <button type="submit">Verify &amp; Log in</button>
+  </form>
+</div>
+{% endblock %}

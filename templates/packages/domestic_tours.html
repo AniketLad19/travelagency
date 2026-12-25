@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Domestic Tour Packages | Travel Agency{% endblock %}
+{% block meta_desc %}Handpicked domestic tour packages across Goa, Kashmir, Kerala and more, with flexible itineraries.{% endblock %}
+{% block content %}
+{% load package_extras %}
+<div class="breadcrumb">
+  <a href="/">Home</a> &raquo; Domestic Tours
+</div>
+
+<h1 style="max-width:1120px; margin:1rem auto 0.4rem; padding:0 1.5rem;">Domestic Tour Packages</h1>
+<p class="intro" style="max-width:1120px; margin:0 auto 1rem; padding:0 1.5rem; font-size:1.05rem; color:#1f4a43;">Handpicked tour packages across India's most loved destinations, with flexible itineraries and local support throughout.</p>
+
+<div class="filter-bar">
+  <p>Traveling as</p>
+  <div class="pills">
+    <button type="button" class="pill" data-type="solo">Solo</button>
+    <button type="button" class="pill" data-type="couple">Couple</button>
+    <button type="button" class="pill" data-type="family">Family</button>
+    <button type="button" class="pill" data-type="group">Group</button>
+  </div>
+  <div id="member-count-wrap" style="display:none;">
+    <label>Number of members</label>
+    <input type="number" id="member-count" min="5" value="10">
+  </div>
+</div>
+
+<div class="package-grid">
+  {% for package in packages %}
+  <a href="{% url 'package_detail' package.slug %}" class="package-card">
+    <img src="{{ package.display_image }}" alt="{{ package.alt_text }}">
+    <div class="ticket-divider"></div>
+    <div class="card-body">
+      <h3>{{ package.title }}</h3>
+      <p>{{ package.duration_nights }}N / {{ package.duration_days }}D</p>
+      <p class="price">
+  {% if package.starting_price %}From &#8377;{{ package.starting_price|inr }}{% else %}Price on request{% endif %}
+</p>
+    </div>
+  </a>
+  {% empty %}
+  <p>No packages available yet. Add some from the admin dashboard.</p>
+  {% endfor %}
+</div>
+
+<script>
+const pills = document.querySelectorAll('.pill');
+const memberWrap = document.getElementById('member-count-wrap');
+pills.forEach(p => {
+  p.addEventListener('click', () => {
+    pills.forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    memberWrap.style.display = p.dataset.type === 'group' ? 'flex' : 'none';
+  });
+});
+</script>
+{% endblock %}

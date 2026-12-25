@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .cfg-page{ max-width: 720px; margin: 2.5rem auto 4rem; padding: 0 1.5rem; }
+  .cfg-progress{ display:flex; align-items:center; gap:0.6rem; margin-bottom:2rem; }
+  .cfg-progress .dot{ width:32px; height:32px; border-radius:50%; background:var(--line); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:0.9rem; }
+  .cfg-progress .dot.active{ background:var(--sky); color:white; }
+  .cfg-progress .bar{ flex:1; height:2px; background:var(--line); }
+
+  .cfg-step{ display:none; }
+  .cfg-step.active{ display:block; }
+
+  .cfg-options{ display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:1rem; margin:1.5rem 0; }
+  .cfg-card{ background:white; border:2px solid var(--line); border-radius:16px; padding:1.6rem 1.2rem; text-align:center; cursor:pointer; transition:all 0.2s ease; }
+  .cfg-card:hover{ border-color:var(--sky); }
+  .cfg-card.selected{ border-color:var(--coral); background:#fdf3ef; }
+  .cfg-card.disabled{ opacity:0.4; cursor:not-allowed; background:var(--paper); }
+  .cfg-card.disabled:hover{ border-color:var(--line); }
+  .cfg-card .icon{ font-size:1.8rem; margin-bottom:0.6rem; }
+  .cfg-card h3{ font-size:1.05rem; margin-bottom:0.2rem; }
+  .cfg-card p{ font-size:0.82rem; color:var(--navy); opacity:0.7; margin:0; }
+  .cfg-card .cfg-price{ font-size:0.8rem; color:var(--coral-deep); font-weight:600; margin-top:0.4rem; min-height:1.1em; }
+  .cfg-card .cfg-unavailable{ font-size:0.76rem; color:var(--coral-deep); font-weight:600; margin-top:0.4rem; }
+
+  .cfg-group-count{ display:none; align-items:center; gap:0.8rem; margin-top:1rem; justify-content:center; }
+  .cfg-group-count.show{ display:flex; }
+
+  .cfg-date-input{
+    max-width: 280px; margin: 1.5rem auto; display:block;
+    border: 1.5px solid var(--line); border-radius: 10px;
+    padding: 0.8rem 1rem; font-size: 1rem; text-align:center;
+  }
+  .cfg-date-input:focus{ outline:none; border-color:var(--sky); }
+
+  .cfg-notice{
+    background: #fdf0ea; border: 1px solid #f3c9b3; color: var(--coral-deep);
+    border-radius: 10px; padding: 0.9rem 1.1rem; font-size: 0.88rem;
+    max-width: 480px; margin: 0 auto 1rem; display:none;
+  }
+  .cfg-notice.show{ display:block; }
+
+  .cfg-nav{ display:flex; justify-content:space-between; margin-top:2rem; }
+  .cfg-btn-back{ background:none; border:none; color:var(--navy); font-weight:600; cursor:pointer; font-size:0.95rem; }
+  .cfg-btn-next{ opacity:0.5; pointer-events:none; }
+  .cfg-btn-next.enabled{ opacity:1; pointer-events:auto; }
+
+  .price-summary{
+    background: linear-gradient(135deg, var(--navy) 0%, var(--sky) 100%);
+    color:white; border-radius:14px; padding:1.2rem 1.4rem; margin-top:1.5rem;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;
+  }
+  .price-summary .label{ font-size:0.8rem; opacity:0.85; }
+  .price-summary .amount{ font-family: var(--font-body); font-weight: 800; letter-spacing: -0.01em; font-size: 1.6rem; }
+  .price-summary.hidden{ display:none; }
+</style>
+
+<div class="cfg-page">
+  <h1>{{ package.title }}</h1>
+  <p style="color:var(--navy); opacity:0.7;">Tell us how you're travelling — we'll show live pricing and availability as you choose.</p>
+
+  <div class="cfg-progress">
+    <div class="dot active" id="dot-1">1</div>
+    <div class="bar"></div>
+    <div class="dot" id="dot-2">2</div>
+    <div class="bar"></div>
+    <div class="dot" id="dot-3">3</div>
+  </div>
+
+  <!-- STEP 1: Occupancy -->
+  <div class="cfg-step active" id="step-1">
+    <h2 style="font-size:1.2rem; text-align:center;">Who's travelling?</h2>
+    <div class="cfg-options">
+      <div class="cfg-card" data-occupancy="solo">
+        <div class="icon">🧍</div>
+        <h3>Solo</h3>
+        <p>Just me</p>
+      </div>
+      <div class="cfg-card" data-occupancy="couple">
+        <div class="icon">👫</div>
+        <h3>Couple</h3>
+        <p>2 travellers</p>
+      </div>
+      <div class="cfg-card" data-occupancy="group">
+        <div class="icon">👨‍👩‍👧‍👦</div>
+        <h3>Group</h3>
+        <p>3 to 10 travellers</p>
+      </div>
+    </div>
+    <div class="cfg-nav">
+      <span></span>
+      <button type="button" class="cta cfg-btn-next" id="next-1">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Travel date -->
+  <div class="cfg-step" id="step-2">
+    <h2 style="font-size:1.2rem; text-align:center;">When are you travelling?</h2>
+    <input type="date" id="travel-date-input" class="cfg-date-input">
+    <div class="cfg-notice" id="date-notice">
+      ⚠ Train tickets can't be booked for travel dates within the next 30 days. You'll only see the Bus plan for this date — choose a later date if you'd like Train or Combo options too.
+    </div>
+    <div class="cfg-nav">
+      <button type="button" class="cfg-btn-back" id="back-2">← Back</button>
+      <button type="button" class="cta cfg-btn-next" id="next-2">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Tier -->
+  <div class="cfg-step" id="step-3">
+    <h2 style="font-size:1.2rem; text-align:center;">Choose your tier</h2>
+    <div class="cfg-options">
+      <div class="cfg-card" data-mode="train">
+        <div class="icon">🎒</div>
+        <h3>Budget</h3>
+        <p>Full Train</p>
+        <div class="cfg-price" data-price-for="train"></div>
+      </div>
+      <div class="cfg-card" data-mode="combo">
+        <div class="icon">🏨</div>
+        <h3>Standard</h3>
+        <p>Combo (Bus + Train)</p>
+        <div class="cfg-price" data-price-for="combo"></div>
+      </div>
+      <div class="cfg-card" data-mode="bus">
+        <div class="icon">✨</div>
+        <h3>Premium</h3>
+        <p>Full Bus</p>
+        <div class="cfg-price" data-price-for="bus"></div>
+      </div>
+    </div>
+
+    <div class="price-summary hidden" id="price-summary">
+      <div>
+        <div class="label">Per person</div>
+        <div class="amount" id="price-per-person">—</div>
+      </div>
+      <div>
+        <div class="label">Total for group</div>
+        <div class="amount" id="price-total">—</div>
+      </div>
+    </div>
+
+    <div class="cfg-nav">
+      <button type="button" class="cfg-btn-back" id="back-3">← Back</button>
+      <button type="button" class="cta cfg-btn-next" id="next-3">Continue to Enquiry →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedOccupancy = null;
+  let selectedMode = null;
+  let selectedDate = null;
+  let trainBlocked = false;
+  let currentPax = 1;
+  let currentPricePerPerson = null;
+  let currentTotal = null;
+
+  const step1 = document.getElementById('step-1');
+  const step2 = document.getElementById('step-2');
+  const step3 = document.getElementById('step-3');
+  const dot1 = document.getElementById('dot-1');
+  const dot2 = document.getElementById('dot-2');
+  const dot3 = document.getElementById('dot-3');
+  const next1 = document.getElementById('next-1');
+  const next2 = document.getElementById('next-2');
+  const next3 = document.getElementById('next-3');
+  const dateInput = document.getElementById('travel-date-input');
+  const dateNotice = document.getElementById('date-notice');
+  const priceSummary = document.getElementById('price-summary');
+
+  function getPax(){
+    if (selectedOccupancy === 'solo') return 1;
+    if (selectedOccupancy === 'couple') return 2;
+    if (selectedOccupancy === 'group') return 3; // indicative — exact count set on enquiry form
+    return 1;
+  }
+
+  document.querySelectorAll('[data-occupancy]').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('[data-occupancy]').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedOccupancy = card.dataset.occupancy;
+      next1.classList.add('enabled');
+    });
+  });
+
+  dateInput.addEventListener('change', () => {
+    selectedDate = dateInput.value;
+    if (!selectedDate) { next2.classList.remove('enabled'); return; }
+    const chosen = new Date(selectedDate);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const diffDays = Math.round((chosen - today) / 86400000);
+    trainBlocked = diffDays < 30;
+    dateNotice.classList.toggle('show', trainBlocked);
+    next2.classList.add('enabled');
+  });
+
+  next1.addEventListener('click', () => {
+    if (!selectedOccupancy) return;
+    step1.classList.remove('active'); step2.classList.add('active');
+    dot1.classList.remove('active'); dot2.classList.add('active');
+  });
+
+  document.getElementById('back-2').addEventListener('click', () => {
+    step2.classList.remove('active'); step1.classList.add('active');
+    dot2.classList.remove('active'); dot1.classList.add('active');
+  });
+
+  async function fetchAllModePrices(){
+    currentPax = getPax();
+    for (const mode of ['train', 'bus', 'combo']) {
+      const card = document.querySelector(`[data-mode="${mode}"]`);
+      const priceEl = document.querySelector(`[data-price-for="${mode}"]`);
+      const isBlocked = trainBlocked && (mode === 'train' || mode === 'combo');
+
+      card.classList.toggle('disabled', isBlocked);
+      if (isBlocked) {
+        priceEl.textContent = '';
+        const existingNote = card.querySelector('.cfg-unavailable');
+        if (!existingNote) {
+          const note = document.createElement('div');
+          note.className = 'cfg-unavailable';
+          note.textContent = 'Unavailable within 30 days';
+          card.appendChild(note);
+        }
+        continue;
+      } else {
+        const existingNote = card.querySelector('.cfg-unavailable');
+        if (existingNote) existingNote.remove();
+      }
+
+      priceEl.textContent = '...';
+      try {
+        const res = await fetch(`{% url 'get_live_price' package.slug %}?mode=${mode}&pax=${currentPax}`);
+        const data = await res.json();
+        priceEl.textContent = data.found ? `₹${parseInt(data.price_per_person)} / person` : 'Not available';
+      } catch (e) {
+        priceEl.textContent = 'Error';
+      }
+    }
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(card => {
+    card.addEventListener('click', async () => {
+      if (card.classList.contains('disabled')) return;
+      document.querySelectorAll('[data-mode]').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedMode = card.dataset.mode;
+      currentPax = getPax();
+      const res = await fetch(`{% url 'get_live_price' package.slug %}?mode=${selectedMode}&pax=${currentPax}`);
+      const data = await res.json();
+      if (data.found) {
+        currentPricePerPerson = data.price_per_person;
+        currentTotal = data.total_price;
+        document.getElementById('price-per-person').textContent = '₹' + parseInt(currentPricePerPerson).toLocaleString('en-IN');
+        document.getElementById('price-total').textContent = '₹' + parseInt(currentTotal).toLocaleString('en-IN');
+        priceSummary.classList.remove('hidden');
+        next3.classList.add('enabled');
+      } else {
+        priceSummary.classList.add('hidden');
+        next3.classList.remove('enabled');
+      }
+    });
+  });
+
+  next2.addEventListener('click', () => {
+    if (!selectedDate) return;
+    step2.classList.remove('active'); step3.classList.add('active');
+    dot2.classList.remove('active'); dot3.classList.add('active');
+    fetchAllModePrices();
+  });
+
+  document.getElementById('back-3').addEventListener('click', () => {
+    step3.classList.remove('active'); step2.classList.add('active');
+    dot3.classList.remove('active'); dot2.classList.add('active');
+  });
+
+  next3.addEventListener('click', () => {
+    if (!selectedMode || !currentPricePerPerson) return;
+    const params = new URLSearchParams({
+      occupancy: selectedOccupancy,
+      group_size: currentPax,
+      mode: selectedMode,
+      price_per_person: currentPricePerPerson,
+      total_price: currentTotal,
+      travel_date: selectedDate,
+    });
+    window.location.href = "{% url 'enquiry_form' package.slug %}?" + params.toString();
+  });
+</script>
+{% endblock %}

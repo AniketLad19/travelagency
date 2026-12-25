@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="max-width:500px; padding-top:2rem;">
+  <h1>Delete "{{ post.title }}"?</h1>
+  <p>This cannot be undone.</p>
+  <form method="post" style="display:flex; gap:1rem;">
+    {% csrf_token %}
+    <button type="submit" style="background:var(--coral-deep); color:white;">Yes, delete</button>
+    <a href="{% url 'manage_blog_list' %}" class="cta" style="background:var(--line); color:var(--navy);">Cancel</a>
+  </form>
+</div>
+{% endblock %}

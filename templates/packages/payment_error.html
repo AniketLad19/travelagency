@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .pay-error-wrap{ max-width: 480px; margin: 3.5rem auto; padding: 0 1.5rem; }
+  .pay-error-card{
+    background: white; border-radius: 20px; padding: 2.8rem 2.2rem;
+    box-shadow: 0 16px 40px rgba(15,42,82,0.15); text-align: center;
+  }
+  .pay-error-icon{
+    width: 84px; height: 84px; border-radius: 50%;
+    background: #fff4e0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem; margin: 0 auto 1.2rem;
+  }
+  .pay-error-card h1{ font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .pay-error-card p{ color: var(--navy); opacity: 0.8; }
+</style>
+
+<div class="pay-error-wrap">
+  <div class="pay-error-card">
+    <div class="pay-error-icon">⚠️</div>
+    <h1>Couldn't start payment</h1>
+    <p>We couldn't connect to the payment gateway right now. This is usually temporary — please try again in a moment.</p>
+    <a href="{% url 'initiate_payment' enquiry.id %}" class="cta">Try Again</a>
+  </div>
+</div>
+{% endblock %}

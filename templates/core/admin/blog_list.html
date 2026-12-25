@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="padding-top:2rem;">
+  <h1>Manage Blog</h1>
+  <a href="{% url 'manage_blog_add' %}" class="cta">+ Add New Post</a>
+  <table style="width:100%; margin-top:2rem; border-collapse:collapse;">
+    <thead>
+      <tr style="text-align:left; border-bottom:2px solid var(--line);">
+        <th style="padding:0.6rem;">Title</th>
+        <th style="padding:0.6rem;">Published</th>
+        <th style="padding:0.6rem;">Date</th>
+        <th style="padding:0.6rem;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for post in posts %}
+      <tr style="border-bottom:1px dashed var(--line);">
+        <td style="padding:0.6rem;">{{ post.title }}</td>
+        <td style="padding:0.6rem;">{% if post.is_published %}✅ Yes{% else %}⏸ Draft{% endif %}</td>
+        <td style="padding:0.6rem;">{{ post.published_at|date:"d M Y" }}</td>
+        <td style="padding:0.6rem;">
+          <a href="{% url 'manage_blog_edit' post.slug %}">Edit</a> |
+          <a href="{% url 'manage_blog_delete' post.slug %}" style="color:var(--coral-deep);">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="padding:0.6rem;">No posts yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

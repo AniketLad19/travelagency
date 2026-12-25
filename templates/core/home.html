@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% load package_extras %}
+{% block title %}WePLAN — We Plan. You Travel.{% endblock %}
+{% block content %}
+<style>
+  .wp-hero{
+    background: linear-gradient(180deg, #eaf1fc 0%, #f4f8fd 100%);
+    padding: 4rem 1.5rem 5rem;
+  }
+  .wp-hero-grid{
+    max-width: var(--container);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .wp-hero h1{ margin-bottom: 0.4em; }
+  .wp-hero h1 .accent{ color: var(--sky); }
+  .wp-hero-actions{ display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+
+  .wp-hero-image{ position: relative; }
+  .wp-hero-image-frame{
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(15,42,82,0.18);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(135deg, #dce8fb 0%, #eef3fc 100%);
+  }
+  .wp-hero-image-frame img{
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .wp-hero-image-frame.no-image{
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; color: var(--sky); opacity: 0.4;
+  }
+  .wp-rating-badge{
+    position: absolute;
+    bottom: -20px; left: -20px;
+    background: white;
+    border-radius: 14px;
+    padding: 0.9rem 1.2rem;
+    box-shadow: 0 10px 24px rgba(15,42,82,0.15);
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .wp-rating-badge .star{ color: var(--coral); font-size: 1.3rem; }
+  .wp-rating-badge strong{ display:block; font-size:1.05rem; color: var(--navy); }
+  .wp-rating-badge span{ font-size: 0.78rem; color: var(--navy); opacity: 0.7; }
+
+  .wp-stats{
+    max-width: var(--container);
+    margin: -3.5rem auto 3rem;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    position: relative;
+  }
+  .wp-stat-card{
+    background: white;
+    border-radius: 16px;
+    padding: 1.6rem 1.2rem;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(15,42,82,0.1);
+  }
+  .wp-stat-card .num{ font-family: var(--font-body); font-weight: 800; letter-spacing: -0.01em; font-size: 2rem; color: var(--navy); }
+  .wp-stat-card .lbl{ font-size: 0.88rem; color: var(--navy); opacity: 0.7; margin-top: 0.2rem; }
+
+  .wp-section{ max-width: var(--container); margin: 0 auto; padding: 3rem 1.5rem; }
+  .wp-section-head{ text-align: center; margin-bottom: 2.5rem; }
+  .wp-section-head p{ color: var(--navy); opacity: 0.7; }
+
+  .wp-dest-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.75rem; }
+  .wp-dest-card{ background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 18px rgba(15,42,82,0.08); transition: transform 0.2s ease; }
+  .wp-dest-card:hover{ transform: translateY(-4px); }
+
+  .wp-dest-image-wrap{ position: relative; }
+  .wp-dest-image-wrap img{ width: 100%; height: 210px; object-fit: cover; display: block; }
+  .wp-dest-image-wrap.no-image{
+    height: 210px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #dce8fb 0%, #eef3fc 100%);
+    font-size: 2.2rem; color: var(--sky); opacity: 0.4;
+  }
+  .wp-dest-badge{
+    position: absolute; top: 14px; left: 14px;
+    background: rgba(15,42,82,0.85); color: white;
+    font-size: 0.78rem; font-weight: 600;
+    padding: 0.35rem 0.85rem; border-radius: 999px;
+  }
+  .wp-dest-price{
+    position: absolute; top: 14px; right: 14px;
+    background: var(--coral); color: white;
+    font-size: 0.78rem; font-weight: 700;
+    padding: 0.35rem 0.85rem; border-radius: 999px;
+  }
+
+  .wp-dest-body{ padding: 1.2rem 1.3rem 1.4rem; }
+  .wp-dest-body h3{ font-size: 1.25rem; margin-bottom: 0.4rem; }
+  .wp-dest-body p{ font-size: 0.9rem; color: var(--navy); opacity: 0.75; }
+  .wp-dest-link{ color: var(--coral); font-weight: 600; font-size: 0.9rem; }
+
+  .wp-features{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+  .wp-feature-card{ background: white; border-radius: 16px; padding: 1.6rem 1.4rem; box-shadow: 0 4px 18px rgba(15,42,82,0.07); }
+  .wp-feature-icon{ width: 44px; height: 44px; background: #eaf1fc; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--sky); font-size: 1.3rem; margin-bottom: 0.9rem; }
+  .wp-feature-card h3{ font-size: 1.05rem; margin-bottom: 0.3rem; }
+  .wp-feature-card p{ font-size: 0.88rem; color: var(--navy); opacity: 0.75; margin: 0; }
+
+  .wp-cta-banner{ background: linear-gradient(135deg, var(--navy) 0%, var(--sky) 100%); border-radius: 20px; padding: 3.5rem 2rem; text-align: center; color: white; max-width: var(--container); margin: 3rem auto; }
+  .wp-cta-banner h2{ color: white; }
+  .wp-cta-banner p{ opacity: 0.9; margin-bottom: 1.5rem; }
+
+  @media (max-width: 860px){
+    .wp-hero-grid{ grid-template-columns: 1fr; }
+    .wp-stats{ grid-template-columns: 1fr; margin-top: 2rem; }
+    .wp-rating-badge{ position: static; margin-top: 1rem; }
+  }
+</style>
+
+<section class="wp-hero">
+  <div class="wp-hero-grid">
+    <div>
+      <span class="eyebrow">Curated Pilgrimage &amp; Leisure Tours</span>
+      <h1>We Plan.<br><span class="accent">You Travel.</span></h1>
+      <p>Handcrafted itineraries to India's most sacred destinations. VIP Darshan, premium stays, and seamless ground logistics — all handled.</p>
+      <div class="wp-hero-actions">
+        <a href="{% url 'domestic_tours' %}" class="cta">Start Planning Your Tour →</a>
+        <a href="{% url 'domestic_tours' %}" class="cta outline">Explore Destinations</a>
+      </div>
+    </div>
+    <div class="wp-hero-image">
+      {% with hero_pkg=featured_packages.0 %}
+        {% if hero_pkg.display_image %}
+          <div class="wp-hero-image-frame">
+            <img src="{{ hero_pkg.display_image }}" alt="{{ hero_pkg.alt_text|default:hero_pkg.title }}">
+          </div>
+        {% else %}
+          <div class="wp-hero-image-frame no-image">🏞</div>
+        {% endif %}
+      {% endwith %}
+      <div class="wp-rating-badge">
+        <span class="star">★</span>
+        <div>
+          <strong>{{ stats.rating }}/5</strong>
+          <span>{{ stats.travellers|inr }}+ travellers</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wp-stats">
+  <div class="wp-stat-card">
+    <div class="num">{{ stats.travellers|inr }}+</div>
+    <div class="lbl">Happy Travellers</div>
+  </div>
+  <div class="wp-stat-card">
+    <div class="num">{{ stats.destinations }}</div>
+    <div class="lbl">Destinations</div>
+  </div>
+  <div class="wp-stat-card">
+    <div class="num">{{ stats.rating }}/5</div>
+    <div class="lbl">Avg. Rating</div>
+  </div>
+</div>
+
+<section class="wp-section">
+  <div class="wp-section-head">
+    <h2>Featured Destinations</h2>
+    <p>Sacred journeys, meticulously planned.</p>
+  </div>
+  <div class="wp-dest-grid">
+    {% for package in featured_packages %}
+    <div class="wp-dest-card">
+      {% if package.display_image %}
+      <div class="wp-dest-image-wrap">
+        <img src="{{ package.display_image }}" alt="{{ package.alt_text|default:package.title }}">
+        <span class="wp-dest-badge">{{ package.duration_nights }}N / {{ package.duration_days }}D</span>
+        {% if package.starting_price %}
+        <span class="wp-dest-price">From ₹{{ package.starting_price|inr }}</span>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="wp-dest-image-wrap no-image">🏞</div>
+      {% endif %}
+      <div class="wp-dest-body">
+        <h3>{{ package.title }}</h3>
+        <p>{{ package.short_description|default:"Handpicked itinerary, planned end-to-end." }}</p>
+        <a href="{% url 'package_detail' package.slug %}" class="wp-dest-link">View packages →</a>
+      </div>
+    </div>
+    {% empty %}
+    <p>No packages available yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wp-section">
+  <div class="wp-section-head">
+    <h2>Why Travel With WePLAN</h2>
+  </div>
+  <div class="wp-features">
+    <div class="wp-feature-card">
+      <div class="wp-feature-icon">✦</div>
+      <h3>VIP Darshan</h3>
+      <p>Priority temple access pre-arranged for every traveller.</p>
+    </div>
+    <div class="wp-feature-card">
+      <div class="wp-feature-icon">✈</div>
+      <h3>All-Inclusive</h3>
+      <p>Hotels, cabs, meals, and guides — booked and confirmed.</p>
+    </div>
+    <div class="wp-feature-card">
+      <div class="wp-feature-icon">🛡</div>
+      <h3>Trusted Operators</h3>
+      <p>Vetted ground teams at every destination.</p>
+    </div>
+    <div class="wp-feature-card">
+      <div class="wp-feature-icon">🕐</div>
+      <h3>24/7 Support</h3>
+      <p>WhatsApp assistance throughout your journey.</p>
+    </div>
+  </div>
+</section>
+
+<div class="wp-cta-banner">
+  <h2>Ready for Your Next Sacred Journey?</h2>
+  <p>Pick a destination, choose your tier, and book in minutes.</p>
+  <a href="{% url 'domestic_tours' %}" class="cta">Explore Packages →</a>
+</div>
+{% endblock %}

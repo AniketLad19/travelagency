@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load package_extras %}
+{% block content %}
+<style>
+  .myenq-wrap{ max-width: var(--container); margin: 0 auto; padding: 0 1.5rem 3rem; }
+  .myenq-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:1.5rem; }
+
+  .myenq-card{
+    background:white; border-radius:16px; overflow:hidden;
+    box-shadow:0 4px 18px rgba(15,42,82,0.08);
+  }
+  .myenq-head{
+    background: linear-gradient(135deg, var(--navy) 0%, var(--sky) 100%);
+    color:white; padding:1.1rem 1.4rem;
+    display:flex; justify-content:space-between; align-items:flex-start;
+  }
+  .myenq-head h3{ color:white; margin:0; font-size:1.2rem; }
+  .myenq-head .myenq-date{ font-size:0.8rem; opacity:0.85; margin-top:0.2rem; }
+
+  .status-badge{
+    display:inline-block; font-size:0.74rem; font-weight:700; padding:0.3rem 0.75rem; border-radius:999px;
+    white-space:nowrap;
+  }
+  .status-pending{ background:#fff4e0; color:#b3760a; }
+  .status-contacted{ background:#e6f0ff; color:#1d5fd6; }
+  .status-confirmed{ background:#e5f8ec; color:#1e8e4a; }
+  .status-cancelled{ background:#fdeaea; color:#c0392b; }
+
+  .myenq-body{ padding:1.2rem 1.4rem 1.4rem; }
+  .myenq-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:0.55rem 0; border-bottom:1px dashed var(--line);
+    font-size:0.9rem;
+  }
+  .myenq-row:last-of-type{ border-bottom:none; }
+  .myenq-row .lbl{ color:var(--navy); opacity:0.65; font-weight:600; font-size:0.82rem; }
+  .myenq-row .val{ color:var(--navy); font-weight:600; text-align:right; }
+
+  .myenq-price{
+    margin-top:0.9rem; background:var(--paper); border-radius:12px;
+    padding:0.9rem 1.1rem; display:flex; justify-content:space-between; align-items:center;
+  }
+  .myenq-price .total{ font-family: var(--font-body); font-weight: 800; letter-spacing: -0.01em; font-size: 1.25rem; color: var(--coral-deep); }
+  .myenq-price .per-person{ font-size:0.78rem; color:var(--navy); opacity:0.7; }
+
+  .myenq-empty{
+    background:white; border-radius:16px; padding:3rem 2rem; text-align:center;
+    box-shadow:0 4px 18px rgba(15,42,82,0.07);
+  }
+  .myenq-empty a{ color: var(--sky); font-weight:600; }
+</style>
+
+<div class="container" style="padding-top:2rem;">
+  <h1>My Enquiries</h1>
+  <p style="color:var(--navy); opacity:0.7; margin-bottom:2rem;">Track the status of every enquiry you've sent us.</p>
+</div>
+
+<div class="myenq-wrap">
+  {% if enquiries %}
+  <div class="myenq-grid">
+    {% for e in enquiries %}
+    <div class="myenq-card">
+      <div class="myenq-head">
+        <div>
+          <h3>{{ e.package.title }}</h3>
+          <div class="myenq-date">Travel Date: {{ e.travel_date|date:"d M Y" }}</div>
+        </div>
+        <span class="status-badge status-{{ e.status }}">{{ e.get_status_display }}</span>
+      </div>
+      <div class="myenq-body">
+        <div class="myenq-row">
+          <span class="lbl">Travellers</span>
+          <span class="val">{{ e.group_size|default:"—" }} ({{ e.occupancy_type|default:"—"|title }})</span>
+        </div>
+        {% if e.travel_mode %}
+        <div class="myenq-row">
+          <span class="lbl">Tier</span>
+          <span class="val">
+            {% if e.travel_mode == 'train' %}Budget (Train)
+            {% elif e.travel_mode == 'combo' %}Standard (Combo)
+            {% else %}Premium (Bus){% endif %}
+          </span>
+        </div>
+        {% endif %}
+        <div class="myenq-row">
+          <span class="lbl">Enquired On</span>
+          <span class="val">{{ e.created_at|date:"d M Y" }}</span>
+        </div>
+
+        {% if e.total_price %}
+        <div class="myenq-price">
+          <div>
+            <div class="total">₹{{ e.total_price|inr }}</div>
+            <div class="per-person">₹{{ e.price_per_person|inr }} / person</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="myenq-empty">
+    <p>You haven't sent any enquiries yet.</p>
+    <a href="{% url 'domestic_tours' %}">Browse packages →</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

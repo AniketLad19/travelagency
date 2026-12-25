@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load package_extras %}
+{% block content %}
+<style>
+  .mock-wrap{ max-width: 460px; margin: 3rem auto; padding: 0 1.5rem; }
+  .mock-card{
+    background: white; border-radius: 20px; padding: 2.2rem 2rem;
+    box-shadow: 0 16px 40px rgba(15,42,82,0.15);
+  }
+  .mock-badge{
+    background: #fff4e0; color: #b3760a; font-size: 0.76rem; font-weight: 700;
+    padding: 0.35rem 0.8rem; border-radius: 999px; display: inline-block; margin-bottom: 1rem;
+  }
+  .mock-logo{ display:flex; align-items:center; gap:0.6rem; margin-bottom:1.5rem; }
+  .mock-logo .icon{ width:36px; height:36px; background:#5f259f; border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-weight:700; }
+  .mock-logo .name{ font-weight:700; color:var(--navy); }
+
+  .mock-summary{ background: var(--paper); border-radius: 14px; padding: 1.1rem 1.3rem; margin-bottom: 1.5rem; }
+  .mock-summary .row{ display: flex; justify-content: space-between; font-size: 0.88rem; padding: 0.3rem 0; }
+  .mock-summary .row span:first-child{ color: var(--navy); opacity: 0.65; }
+  .mock-summary .row span:last-child{ font-weight: 600; color: var(--navy); }
+  .mock-summary .row.total{ border-top: 1px dashed var(--line); margin-top: 0.4rem; padding-top: 0.6rem; }
+  .mock-summary .row.total span:last-child{ color: var(--coral-deep); font-weight: 800; font-size: 1.15rem; }
+
+  .mock-actions{ display: flex; flex-direction: column; gap: 0.8rem; }
+  .mock-actions form{ margin: 0; }
+  .mock-btn-success{ width:100%; background:#1e8e4a; color:white; border:none; border-radius:999px; padding:0.9rem; font-weight:700; cursor:pointer; font-size:0.95rem; }
+  .mock-btn-failure{ width:100%; background:var(--coral-deep); color:white; border:none; border-radius:999px; padding:0.9rem; font-weight:700; cursor:pointer; font-size:0.95rem; }
+</style>
+
+<div class="mock-wrap">
+  <div class="mock-card">
+    <span class="mock-badge">⚠ TEST MODE — no real payment gateway called</span>
+    <div class="mock-logo">
+      <span class="icon">P</span>
+      <span class="name">PhonePe (Simulated)</span>
+    </div>
+
+    <div class="mock-summary">
+      <div class="row"><span>Package</span><span>{{ enquiry.package.title }}</span></div>
+      <div class="row"><span>Travellers</span><span>{{ enquiry.group_size }} ({{ enquiry.occupancy_type|title }})</span></div>
+      <div class="row total"><span>Amount</span><span>₹{{ enquiry.total_price|inr }}</span></div>
+    </div>
+
+    <div class="mock-actions">
+      <form method="get" action="{% url 'mock_payment_success' enquiry.id %}">
+        <button type="submit" class="mock-btn-success">✅ Simulate Successful Payment</button>
+      </form>
+      <form method="get" action="{% url 'mock_payment_failure' enquiry.id %}">
+        <button type="submit" class="mock-btn-failure">❌ Simulate Failed Payment</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

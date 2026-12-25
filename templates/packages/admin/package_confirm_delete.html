@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="max-width:500px; padding-top:2rem;">
+  <h1>Delete "{{ package.title }}"?</h1>
+  <p>This will permanently delete this package and its gallery images. This cannot be undone.</p>
+  <form method="post" style="display:flex; gap:1rem;">
+    {% csrf_token %}
+    <button type="submit" style="background:var(--rust); color:var(--paper-white);">Yes, delete</button>
+    <a href="{% url 'manage_dashboard' %}" class="cta" style="background:var(--line);">Cancel</a>
+  </form>
+</div>
+{% endblock %}

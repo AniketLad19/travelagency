@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Blog | WePLAN{% endblock %}
+{% block content %}
+<style>
+  .blog-hero{
+    background: linear-gradient(180deg, #eaf1fc 0%, #f4f8fd 100%);
+    padding: 3.5rem 1.5rem 2.5rem; text-align: center;
+  }
+  .blog-hero p{ color: var(--navy); opacity: 0.75; }
+
+  .blog-grid{
+    max-width: var(--container); margin: 0 auto; padding: 2.5rem 1.5rem 4rem;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.75rem;
+  }
+  .blog-card{ background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 18px rgba(15,42,82,0.08); transition: transform 0.2s ease; }
+  .blog-card:hover{ transform: translateY(-4px); }
+  .blog-card .cover{ width: 100%; height: 190px; object-fit: cover; display: block; }
+  .blog-card .cover-placeholder{
+    height: 190px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #dce8fb 0%, #eef3fc 100%);
+    font-size: 2rem; color: var(--sky); opacity: 0.4;
+  }
+  .blog-card-body{ padding: 1.2rem 1.3rem 1.4rem; }
+  .blog-date{ font-size: 0.76rem; color: var(--coral-deep); font-weight: 600; margin-bottom: 0.4rem; }
+  .blog-card h3{ font-size: 1.15rem; margin-bottom: 0.5rem; }
+  .blog-card p{ font-size: 0.88rem; color: var(--navy); opacity: 0.75; }
+  .blog-read-link{ color: var(--sky); font-weight: 600; font-size: 0.88rem; }
+
+  .blog-empty{ max-width: var(--container); margin: 0 auto; padding: 2rem 1.5rem 5rem; text-align: center; color: var(--navy); opacity: 0.7; }
+</style>
+
+<div class="blog-hero">
+  <span class="eyebrow">Travel Stories</span>
+  <h1>The WePLAN Blog</h1>
+  <p>Guides, tips, and stories from India's most loved pilgrimage and leisure destinations.</p>
+</div>
+
+{% if posts %}
+<div class="blog-grid">
+  {% for post in posts %}
+  <div class="blog-card">
+    <a href="{% url 'blog_detail' post.slug %}">
+      {% if post.cover_image %}
+        <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" class="cover">
+      {% else %}
+        <div class="cover-placeholder">📝</div>
+      {% endif %}
+    </a>
+    <div class="blog-card-body">
+      <div class="blog-date">{{ post.published_at|date:"d M Y" }}</div>
+      <h3>{{ post.title }}</h3>
+      <p>{{ post.excerpt|default:post.content|truncatewords:18 }}</p>
+      <a href="{% url 'blog_detail' post.slug %}" class="blog-read-link">Read more →</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="blog-empty">
+  <p>No stories published yet — check back soon.</p>
+</div>
+{% endif %}
+{% endblock %}

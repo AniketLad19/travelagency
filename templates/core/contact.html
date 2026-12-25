@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Contact Us | WePLAN{% endblock %}
+{% block content %}
+<style>
+  .contact-hero{
+    background: linear-gradient(180deg, #eaf1fc 0%, #f4f8fd 100%);
+    padding: 3.5rem 1.5rem 2.5rem; text-align: center;
+  }
+  .contact-hero p{ color: var(--navy); opacity: 0.75; }
+
+  .contact-wrap{
+    max-width: var(--container); margin: 0 auto; padding: 2.5rem 1.5rem 4rem;
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 2.5rem;
+  }
+
+  .contact-info-list{ display: flex; flex-direction: column; gap: 1rem; }
+  .contact-info-card{
+    background: white; border-radius: 14px; padding: 1.2rem 1.4rem;
+    box-shadow: 0 4px 16px rgba(15,42,82,0.07);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .contact-info-icon{
+    width: 44px; height: 44px; border-radius: 12px; background: #eaf1fc;
+    display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;
+  }
+  .contact-info-card .lbl{ font-size: 0.76rem; font-weight: 600; color: var(--navy); opacity: 0.6; }
+  .contact-info-card .val{ font-size: 0.95rem; font-weight: 600; color: var(--navy); }
+
+  .contact-form-card{
+    background: white; border-radius: 16px; padding: 2rem 2.2rem;
+    box-shadow: 0 10px 30px rgba(15,42,82,0.1);
+  }
+  .contact-form-card form{ display: flex; flex-direction: column; gap: 1.2rem; }
+  .contact-form-card label{ font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; color: var(--navy); display: block; margin-bottom: 0.3rem; }
+  .contact-form-card input, .contact-form-card textarea{
+    font-family: var(--font-body); font-size: 1rem; border: none; border-bottom: 2px solid var(--line);
+    background: transparent; padding: 0.5rem 0.1rem; width: 100%; color: var(--ink);
+  }
+  .contact-form-card input:focus, .contact-form-card textarea:focus{ outline: none; border-color: var(--sky); }
+
+  .contact-success{
+    background: #e5f8ec; color: #1e8e4a; border-radius: 10px;
+    padding: 0.9rem 1.1rem; margin-bottom: 1.2rem; font-size: 0.9rem; font-weight: 600;
+  }
+
+  @media (max-width: 860px){
+    .contact-wrap{ grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="contact-hero">
+  <span class="eyebrow">Get In Touch</span>
+  <h1>We'd love to hear from you</h1>
+  <p>Questions about a package, a custom itinerary, or just want to say hi — reach out any way that works for you.</p>
+</div>
+
+<div class="contact-wrap">
+  <div class="contact-info-list">
+    <div class="contact-info-card">
+      <div class="contact-info-icon">📞</div>
+      <div>
+        <div class="lbl">Call Us</div>
+        <div class="val">+91 81699 12182</div>
+      </div>
+    </div>
+    <div class="contact-info-card">
+      <div class="contact-info-icon">✉️</div>
+      <div>
+        <div class="lbl">Email</div>
+        <div class="val">weplan49@gmail.com</div>
+      </div>
+    </div>
+    <div class="contact-info-card">
+      <div class="contact-info-icon">📍</div>
+      <div>
+        <div class="lbl">Office</div>
+        <div class="val">Indore, Madhya Pradesh</div>
+      </div>
+    </div>
+    <div class="contact-info-card">
+      <div class="contact-info-icon">💬</div>
+      <div>
+        <div class="lbl">WhatsApp</div>
+        <div class="val">@we_plan_journey</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="contact-form-card">
+    {% if submitted %}
+      <div class="contact-success">Thanks for reaching out — our team will get back to you shortly.</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div>
+        <label for="{{ form.name.id_for_label }}">Full Name</label>
+        {{ form.name }}
+        {{ form.name.errors }}
+      </div>
+      <div>
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+      <div>
+        <label for="{{ form.phone.id_for_label }}">Phone (optional)</label>
+        {{ form.phone }}
+        {{ form.phone.errors }}
+      </div>
+      <div>
+        <label for="{{ form.message.id_for_label }}">Message</label>
+        {{ form.message }}
+        {{ form.message.errors }}
+      </div>
+      <button type="submit">Send Message</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

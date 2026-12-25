@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="max-width:500px; text-align:center; padding:4rem 1.5rem;">
+  <h1>Thank you for contacting WePlan</h1>
+  <p>Our travel expert will contact you shortly.</p>
+  <div style="display:flex; gap:1rem; justify-content:center; margin-top:1.5rem;">
+    <a href="{% url 'domestic_tours' %}" class="cta">Continue Browsing</a>
+    <a href="https://wa.me/91XXXXXXXXXX" class="cta" style="background:#25D366;">WhatsApp</a>
+  </div>
+</div>
+{% endblock %}

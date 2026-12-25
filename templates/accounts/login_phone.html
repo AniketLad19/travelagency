@@ -1,0 +1,16 @@
+{% extends "auth_base.html" %}
+{% block content %}
+<h1>Log in</h1>
+<div class="auth-card">
+  <span class="eyebrow">Ticket check-in</span>
+  <form method="post">
+    {% csrf_token %}
+    <p>Enter your registered phone number. We'll email you a one-time code.</p>
+    <label for="id_phone_number">Phone number</label>
+    <input type="text" id="id_phone_number" name="phone_number" placeholder="98765 43210">
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <button type="submit">Send OTP</button>
+  </form>
+  <p class="auth-switch">New here? <a href="{% url 'register' %}">Register</a></p>
+</div>
+{% endblock %}

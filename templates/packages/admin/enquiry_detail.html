@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+{% load package_extras %}
+<div class="container" style="max-width:600px; padding-top:2rem;">
+  <h1>Enquiry — {{ enquiry.full_name }}</h1>
+  <p><strong>Package:</strong> {{ enquiry.package.title }}</p>
+  <p><strong>Phone:</strong> {{ enquiry.phone }} &nbsp; <strong>Email:</strong> {{ enquiry.email }}</p>
+  <p><strong>Travel Date:</strong> {{ enquiry.travel_date }} &nbsp; <strong>Adults:</strong> {{ enquiry.adults }} &nbsp; <strong>Children:</strong> {{ enquiry.children }}</p>
+  <p><strong>City:</strong> {{ enquiry.city }}</p>
+  <p><strong>Special Request:</strong> {{ enquiry.special_request|default:"—" }}</p>
+
+  <form method="post" class="auth-card" style="max-width:100%;">
+    {% csrf_token %}
+    <label>Status</label>
+    <select name="status" style="padding:0.5rem; border:1px solid var(--line); border-radius:4px;">
+      {% for value, label in enquiry.STATUS_CHOICES %}
+        <option value="{{ value }}" {% if enquiry.status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label>Internal Notes</label>
+    <textarea name="internal_notes" rows="4" style="border:1px solid var(--line); border-radius:4px; padding:0.5rem;">{{ enquiry.internal_notes }}</textarea>
+    <button type="submit">Save</button>
+  </form>
+
+  <div style="display:flex; gap:1rem; margin-top:1rem;">
+    <a href="tel:{{ enquiry.phone }}" class="cta">Call</a>
+    <a href="https://wa.me/91{{ enquiry.phone }}" class="cta" style="background:#25D366;">WhatsApp</a>
+  </div>
+</div>
+{% endblock %}
